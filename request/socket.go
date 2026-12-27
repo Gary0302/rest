@@ -150,8 +150,13 @@ func (s *Socket) Build(arg string, config Config) (*websocket.Dialer, SocketActi
 	}
 	jar.SetCookies(s.U, cookies)
 
+	resolver, err := ParseResolver(config.Resolve)
+	if err != nil {
+		return nil, action, err
+	}
 	dialer := &websocket.Dialer{
-		Proxy:            http.ProxyFromEnvironment,
+		Proxy:            resolver.Proxy,
+		NetDialContext:   resolver.DialContext,
 		HandshakeTimeout: 45 * time.Second,
 		Jar:              jar,
 		TLSClientConfig: &tls.Config{

@@ -1,5 +1,8 @@
 {{- /* vim: set ft=gotmpl : */ -}}
 // {{.Label}}
+{{- if .Resolve}}
+// NOTE: rest connects to {{.Resolve}} for this (config resolve), this snippet doesn't
+{{- end}}
 async function {{ident .Label}}() {
   const res = await fetch({{lit .URL}}, {
     method: {{lit .Method}},

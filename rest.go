@@ -413,7 +413,7 @@ func (rest *Rest) ExportTo(w io.Writer, export, label string, block int) error {
 			}
 			continue
 		}
-		treq, err := toTemplateRequest(req, rest.Parser.Config.UserAgent)
+		treq, err := toTemplateRequest(req, rest.Parser.Config)
 		if err != nil {
 			return fmt.Errorf("%s: %w", req.Label, err)
 		}
@@ -445,7 +445,7 @@ func (rest *Rest) orderedRequests() []*file.HCLRequest {
 
 // toTemplateRequest splits a parsed request into the parts templates get,
 // templates.Request.URL/Headers recombine them into what rest would send
-func toTemplateRequest(req request.Request, userAgent string) (templates.Request, error) {
+func toTemplateRequest(req request.Request, config request.Config) (templates.Request, error) {
 	u, err := url.Parse(req.URL)
 	if err != nil {
 		return templates.Request{}, err
@@ -470,8 +470,18 @@ func toTemplateRequest(req request.Request, userAgent string) (templates.Request
 	if req.BearerToken != "" {
 		auth = templates.Auth{Type: "bearer", Token: req.BearerToken}
 	}
+	userAgent := config.UserAgent
 	if userAgent == request.DefaultConfig().UserAgent {
 		userAgent = ""
+	}
+
+	resolver, err := request.ParseResolver(config.Resolve)
+	if err != nil {
+		return templates.Request{}, err
+	}
+	resolve := ""
+	if to, ok := resolver.URLAddr(u); ok {
+		resolve = to
 	}
 
 	body := req.Body
@@ -509,6 +519,7 @@ func toTemplateRequest(req request.Request, userAgent string) (templates.Request
 		RequestHeaders: headers,
 		Auth:           auth,
 		UserAgent:      userAgent,
+		Resolve:        resolve,
 		Cookies:        req.Cookies,
 		Body:           body,
 		Expect:         expect,

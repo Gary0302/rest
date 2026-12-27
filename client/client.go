@@ -46,10 +46,23 @@ func New(config request.Config) (*Client, error) {
 			return http.ErrUseLastResponse
 		}
 	}
-	if config.InsecureNoVerifyTLS {
-		client.Transport = &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+	if config.InsecureNoVerifyTLS || len(config.Resolve) > 0 {
+		resolver, err := request.ParseResolver(config.Resolve)
+		if err != nil {
+			return nil, err
 		}
+		t := http.DefaultTransport.(*http.Transport).Clone()
+		if config.InsecureNoVerifyTLS {
+			if t.TLSClientConfig == nil {
+				t.TLSClientConfig = &tls.Config{}
+			}
+			t.TLSClientConfig.InsecureSkipVerify = true
+		}
+		if len(resolver) > 0 {
+			t.DialContext = resolver.DialContext
+			t.Proxy = resolver.Proxy
+		}
+		client.Transport = t
 	}
 	return &Client{
 		client: &client,

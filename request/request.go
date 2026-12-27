@@ -85,6 +85,11 @@ func (r *Request) Build() (*http.Request, error) {
 	}
 	for k, v := range r.Headers {
 		req.Header.Add(k, v)
+		// net/http sends req.Host and skips this header, which is kept for the
+		// cache's key and hooks
+		if strings.EqualFold(k, "Host") {
+			req.Host = v
+		}
 	}
 	if r.BasicAuth != "" {
 		ba := strings.Split(r.BasicAuth, ":")

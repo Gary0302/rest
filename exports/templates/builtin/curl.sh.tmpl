@@ -4,6 +4,9 @@ curl
 {{- if eq .Method "HEAD"}} --head
 {{- else if or (ne .Method "GET") .Body}} -X {{.Method}}
 {{- end}} {{lit .URL}}
+{{- if .Resolve}} \
+  --connect-to {{lit (printf "::%s" .Resolve)}}
+{{- end}}
 {{- range $k, $v := .RequestHeaders}} \
   -H {{lit (printf "%s: %s" $k $v)}}
 {{- end}}

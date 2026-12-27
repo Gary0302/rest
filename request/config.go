@@ -12,6 +12,8 @@ type Config struct {
 	DefaultLanguage     string `hcl:"default_language,optional"`
 	// Timeout is for requests that don't set their own (see Request.Timeout)
 	Timeout string `hcl:"timeout,optional"`
+	// Resolve is where to connect to instead of a host (see Resolver)
+	Resolve map[string]string `hcl:"resolve,optional"`
 }
 
 func DefaultConfig() Config {

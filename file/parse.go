@@ -142,6 +142,9 @@ func newParser(filename string, src []byte, diagOut io.Writer) (*Parser, error) 
 		if _, err := request.ParseTimeout(p.Config.Timeout); err != nil {
 			return p, fmt.Errorf("config: %w", err)
 		}
+		if _, err := request.ParseResolver(p.Config.Resolve); err != nil {
+			return p, fmt.Errorf("config: %w", err)
+		}
 	}
 
 	imports, err := parseImports(filename, p.Root.Imports)

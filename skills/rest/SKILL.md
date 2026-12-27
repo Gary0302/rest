@@ -116,6 +116,7 @@ config {
   skip_imported          = false # set true when importing a shared library of base requests
   no_flags               = false # set true in executable `cli` scripts so custom flags can use any name
   default_content_type   = true  # automatically adds Content-Type = "application/json" for JSON bodies when no Content-Type header is set
+  resolve                = { "api.example.com:443" = "127.0.0.1:8443" } # like curl --resolve/--connect-to: dial elsewhere, keep Host/SNI. ports are optional
 }
 
 # Note: locals are preprocessed across the file; the last value assigned to a key wins globally.

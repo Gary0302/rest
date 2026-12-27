@@ -1,5 +1,8 @@
 {{- /* vim: set ft=gotmpl : */ -}}
 // {{ident .Label}} : {{.Label}}
+{{- if .Resolve}}
+// NOTE: rest connects to {{.Resolve}} for this (config resolve), this snippet doesn't
+{{- end}}
 func {{ident .Label}}() (*http.Response, error) {
 {{- if .Body}}
 	body := strings.NewReader({{lit .Body}})
@@ -11,7 +14,11 @@ func {{ident .Label}}() (*http.Response, error) {
 		return nil, err
 	}
 {{- range $k, $v := .RequestHeaders}}
+{{- if eq $k "Host" "host" "HOST"}}
+	req.Host = {{lit $v}}
+{{- else}}
 	req.Header.Set({{lit $k}}, {{lit $v}})
+{{- end}}
 {{- end}}
 {{- if eq .Auth.Type "basic"}}
 	req.SetBasicAuth({{lit .Auth.User}}, {{lit .Auth.Password}})

@@ -60,9 +60,12 @@ type Request struct {
 	// UserAgent is only set when configured to something other than the
 	// default
 	UserAgent string
-	Cookies   map[string]string
-	Body      string
-	Expect    Expect
+	// Resolve is the address:port to connect to instead of the url's host,
+	// only set when config's resolve has it
+	Resolve string
+	Cookies map[string]string
+	Body    string
+	Expect  Expect
 }
 
 // URL is BaseURL with Query encoded onto it

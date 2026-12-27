@@ -79,8 +79,15 @@ config {
   default_language = "lua"
   # how long a response can take, for requests that don't set their own timeout (default no limit)
   timeout = "30s"
+  # connect somewhere else for a host, like curl's --resolve/--connect-to (default none)
+  resolve = {
+    "api.example.com"     = "10.0.0.5"       # any port, connects to the same one
+    "api.example.com:443" = "127.0.0.1:8443" # only this port, wins over the one above
+  }
 }
 ```
+
+`resolve` only changes the address that's connected to. The url, `Host` header, cookies, and TLS (SNI and verifying the cert) still use the host's name, so it's for trying a server before its DNS changes, going around a CDN, or picking one server behind a load balancer. It's for every request and socket in the file, including redirects, and those hosts skip `HTTP_PROXY`/`HTTPS_PROXY`. IPv6 addresses need brackets when they have a port (`"[::1]:8443"`). It isn't used from imported files, and doesn't affect a server's `proxy`.
 
 Locals just set variables that can be referenced in request blocks, there can be many locals blocks.
 
@@ -205,7 +212,8 @@ request "my request" {
   # or a bearer token can be used
   bearer_token = "token"
 
-  # map of headers
+  # map of headers, Host replaces the one from the url (but not tls's sni, for
+  # that keep the name in the url and use config's resolve)
   headers = { "X-Test" = "test" }
 
   # only single level query params are allowed so maps must be explicitly defined
@@ -746,7 +754,7 @@ To go the other way, `rest -i spec.json` scaffolds requests (and a test server) 
 
 A collection can't hold schemas any other way. To see them as schemas in a Postman workspace, import the OpenAPI export, which keeps the same names (see below). `openapi` describes the `server` block instead of requests, see [SERVER.md](SERVER.md#exporting-an-openapi-spec).
 
-Snippets contain fully evaluated values: `locals`, `env()`, auth (`basic_auth`/`bearer_token` become an `Authorization` header) and `query` (merged into the url) are all resolved. `after` hooks are not exported.
+Snippets contain fully evaluated values: `locals`, `env()`, auth (`basic_auth`/`bearer_token` become an `Authorization` header) and `query` (merged into the url) are all resolved. `after` hooks are not exported. `config`'s `resolve` becomes `--connect-to` in `curl`, but `go` and `js` only get a comment about it, and `postman` leaves it out.
 
 ### Custom templates
 
@@ -789,6 +797,7 @@ Templates get the request split into parts, so they can use native features of t
 | `.RequestHeaders` | headers as written in the rest file |
 | `.Auth` | `.Auth.Type` (`""`, `"basic"`, `"bearer"`), `.Auth.User`, `.Auth.Password`, `.Auth.Token` |
 | `.UserAgent` | only set when `config` changes it from the default |
+| `.Resolve` | `address:port` to connect to, only set when `config`'s `resolve` has the url's host |
 | `.CookieHeader` | `.Cookies` as a `Cookie` header value |
 | `.IsJSON` | body is valid json with a json `Content-Type` |
 | `.JSON` | the body parsed into maps/lists for `lit`, empty when it isn't json |
